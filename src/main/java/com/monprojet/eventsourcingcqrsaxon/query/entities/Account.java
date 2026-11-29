@@ -15,7 +15,7 @@ import java.util.Date;
 public class Account {
     @Id
     private String id;
-    private Date createdAt;
+    private Instant createdAt;
     private double balance;
     @Enumerated(EnumType.STRING)
     private AccountStatus status;
