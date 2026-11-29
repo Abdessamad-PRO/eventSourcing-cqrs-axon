@@ -73,7 +73,7 @@
         <dependency>
             <groupId>org.axonframework</groupId>
             <artifactId>axon-spring-boot-starter</artifactId>
-            <version>4.10.3</version>
+            <version>4.13.0</version>
 
             <exclusions>
                 <exclusion>
