@@ -19,6 +19,11 @@ public class AccountEventHandler {
     private AccountRepository accountRepository;
     private OperationRepository operationRepository;
 
+    public AccountEventHandler(AccountRepository accountRepository, OperationRepository operationRepository) {
+        this.accountRepository = accountRepository;
+        this.operationRepository = operationRepository;
+    }
+
     @EventHandler
     public void on(AccountCreatedEvent event, EventMessage eventMessage) {
         log.info("################# AccountCreatedEvent ################");
