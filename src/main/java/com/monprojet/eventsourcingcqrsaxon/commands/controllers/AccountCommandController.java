@@ -3,8 +3,10 @@ package com.monprojet.eventsourcingcqrsaxon.commands.controllers;
 import com.monprojet.eventsourcingcqrsaxon.commands.aggregates.AccountAggregate;
 import com.monprojet.eventsourcingcqrsaxon.commands.commands.AddAccountCommand;
 import com.monprojet.eventsourcingcqrsaxon.commands.commands.CreditAccountCommand;
+import com.monprojet.eventsourcingcqrsaxon.commands.commands.DebitAccountCommand;
 import com.monprojet.eventsourcingcqrsaxon.commands.dtos.AddNewAccountRequestDTO;
 import com.monprojet.eventsourcingcqrsaxon.commands.dtos.CreditAccountRequestDTO;
+import com.monprojet.eventsourcingcqrsaxon.commands.dtos.DebitAccountRequestDTO;
 import org.axonframework.commandhandling.gateway.CommandGateway;
 import org.axonframework.eventhandling.DomainEventMessage;
 import org.axonframework.eventsourcing.eventstore.EventStore;
@@ -39,14 +41,15 @@ public class AccountCommandController {
         return response;
     }
 
-//    @PostMapping("/debit")
-//    public CompletableFuture<String> debitAccount(@RequestBody DebitAccountDTO request){
-//        CompletableFuture<String> result = this.commandGateway.send(new DebitAccountCommand(
-//                request.accountId(),
-//                request.amount()
-//        ));
-//        return result;
-//    }
+    @PostMapping("/debit")
+    public CompletableFuture<String> debitAccount(@RequestBody DebitAccountRequestDTO request){
+        CompletableFuture<String> result = this.commandGateway.send(new DebitAccountCommand(
+                request.accountId(),
+                request.amount(),
+                request.currency()
+        ));
+        return result;
+    }
     @PostMapping("/credit")
     public CompletableFuture<String> creditAccount(@RequestBody CreditAccountRequestDTO request){
         CompletableFuture<String> response = this.commandGateway.send(new CreditAccountCommand(

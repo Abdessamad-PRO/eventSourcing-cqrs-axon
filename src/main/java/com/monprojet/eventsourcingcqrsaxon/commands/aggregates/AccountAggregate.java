@@ -2,10 +2,12 @@ package com.monprojet.eventsourcingcqrsaxon.commands.aggregates;
 
 import com.monprojet.eventsourcingcqrsaxon.commands.commands.AddAccountCommand;
 import com.monprojet.eventsourcingcqrsaxon.commands.commands.CreditAccountCommand;
+import com.monprojet.eventsourcingcqrsaxon.commands.commands.DebitAccountCommand;
 import com.monprojet.eventsourcingcqrsaxon.enums.AccountStatus;
 import com.monprojet.eventsourcingcqrsaxon.events.AccountActivatedEvent;
 import com.monprojet.eventsourcingcqrsaxon.events.AccountCreatedEvent;
 import com.monprojet.eventsourcingcqrsaxon.events.AccountCreditedEvent;
+import com.monprojet.eventsourcingcqrsaxon.events.AccountDebitedEvent;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.axonframework.commandhandling.CommandHandler;
@@ -52,6 +54,20 @@ public class AccountAggregate {
         ));
     }
 
+    @CommandHandler
+    public void handleCommand(DebitAccountCommand command){
+        log.info("#################  DebitAccountCommand Command Received");
+        if (!status.equals(AccountStatus.ACTIVATED)) throw new RuntimeException("This account can not be debited because of the account is not activated. The current status is "+status);
+        if(balance < command.getAmount()) throw new IllegalArgumentException("Balance not sufficient exception");
+        if(command.getAmount()<=0) throw new IllegalArgumentException("Amount must be positive");
+        AggregateLifecycle.apply(new AccountDebitedEvent(
+                command.getId(),
+                command.getAmount(),
+                command.getCurrency()
+        ));
+    }
+
+
     @EventSourcingHandler
     public void on(AccountCreatedEvent event){
         log.info("################# AccountCreatedEvent Occured ##############");
@@ -64,6 +80,13 @@ public class AccountAggregate {
     @EventSourcingHandler
     public void on(AccountCreditedEvent event){
         log.info(" ################## AccountCreditedEvent occured");
+        this.accountId =event.getAccountId();
+        this.balance = this.balance + event.getAmount();
+    }
+
+    @EventSourcingHandler
+    public void on(AccountDebitedEvent event){
+        log.info(" ################## AccountDebitedEvent occured");
         this.accountId =event.getAccountId();
         this.balance = this.balance + event.getAmount();
     }
