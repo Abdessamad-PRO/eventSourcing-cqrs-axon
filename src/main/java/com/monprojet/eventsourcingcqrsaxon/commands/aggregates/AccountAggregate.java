@@ -1,8 +1,10 @@
 package com.monprojet.eventsourcingcqrsaxon.commands.aggregates;
 
 import com.monprojet.eventsourcingcqrsaxon.commands.commands.AddAccountCommand;
+import com.monprojet.eventsourcingcqrsaxon.commands.commands.CreditAccountCommand;
 import com.monprojet.eventsourcingcqrsaxon.enums.AccountStatus;
 import com.monprojet.eventsourcingcqrsaxon.events.AccountCreatedEvent;
+import com.monprojet.eventsourcingcqrsaxon.events.AccountCreditedEvent;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.axonframework.commandhandling.CommandHandler;
@@ -31,6 +33,24 @@ public class AccountAggregate {
                 AccountStatus.CREATED,
                 Command.getCurrency()
         ));
+        AggregateLifecycle.apply(new AccountActivatedEvent(
+                Command.getId(),
+                Command.getInitialBalance(),
+                AccountStatus.CREATED,
+                Command.getCurrency()
+        ));
+    }
+
+    @CommandHandler
+    public void handleCommand(CreditAccountCommand command){
+        log.info("#################  CreditAccountCommand Command Received");
+        if (!status.equals(AccountStatus.ACTIVATED)) throw new RuntimeException("This account can not be debited because of the account is not activated. The current status is "+status);
+        if(command.getAmount()<=0) throw new IllegalArgumentException("Amount must be positive");
+        AggregateLifecycle.apply(new AccountCreditedEvent(
+                command.getId(),
+                command.getAmount(),
+                command.getCurrency()
+        ));
     }
 
     @EventSourcingHandler
@@ -41,4 +61,12 @@ public class AccountAggregate {
         this.currency=event.getCurrency();
         this.status=event.getStatus();
         }
+
+    @EventSourcingHandler
+    //@EventHandler
+    public void on(AccountCreditedEvent event){
+        log.info(" ################## AccountCreditedEvent occured");
+        this.accountId =event.getAccountId();
+        this.balance = this.balance + event.getAmount();
+    }
 }
