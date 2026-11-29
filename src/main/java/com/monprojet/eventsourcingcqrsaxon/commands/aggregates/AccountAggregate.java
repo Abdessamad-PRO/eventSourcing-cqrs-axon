@@ -3,6 +3,7 @@ package com.monprojet.eventsourcingcqrsaxon.commands.aggregates;
 import com.monprojet.eventsourcingcqrsaxon.commands.commands.AddAccountCommand;
 import com.monprojet.eventsourcingcqrsaxon.commands.commands.CreditAccountCommand;
 import com.monprojet.eventsourcingcqrsaxon.enums.AccountStatus;
+import com.monprojet.eventsourcingcqrsaxon.events.AccountActivatedEvent;
 import com.monprojet.eventsourcingcqrsaxon.events.AccountCreatedEvent;
 import com.monprojet.eventsourcingcqrsaxon.events.AccountCreditedEvent;
 import lombok.NoArgsConstructor;
@@ -35,9 +36,7 @@ public class AccountAggregate {
         ));
         AggregateLifecycle.apply(new AccountActivatedEvent(
                 Command.getId(),
-                Command.getInitialBalance(),
-                AccountStatus.CREATED,
-                Command.getCurrency()
+                AccountStatus.ACTIVATED
         ));
     }
 
@@ -63,10 +62,16 @@ public class AccountAggregate {
         }
 
     @EventSourcingHandler
-    //@EventHandler
     public void on(AccountCreditedEvent event){
         log.info(" ################## AccountCreditedEvent occured");
         this.accountId =event.getAccountId();
         this.balance = this.balance + event.getAmount();
+    }
+
+    @EventSourcingHandler
+    public void on(AccountActivatedEvent event){
+        log.info(" ################## AccountActivatedtedEvent occured");
+        this.accountId =event.getAccountId();
+        this.status = event.getStatus();
     }
 }

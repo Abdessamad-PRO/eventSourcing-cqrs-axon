@@ -39,14 +39,14 @@ public class AccountCommandController {
         return response;
     }
 
-    @PostMapping("/debit")
-    public CompletableFuture<String> debitAccount(@RequestBody DebitAccountDTO request){
-        CompletableFuture<String> result = this.commandGateway.send(new DebitAccountCommand(
-                request.accountId(),
-                request.amount()
-        ));
-        return result;
-    }
+//    @PostMapping("/debit")
+//    public CompletableFuture<String> debitAccount(@RequestBody DebitAccountDTO request){
+//        CompletableFuture<String> result = this.commandGateway.send(new DebitAccountCommand(
+//                request.accountId(),
+//                request.amount()
+//        ));
+//        return result;
+//    }
     @PostMapping("/credit")
     public CompletableFuture<String> creditAccount(@RequestBody CreditAccountRequestDTO request){
         CompletableFuture<String> response = this.commandGateway.send(new CreditAccountCommand(
