@@ -4,9 +4,11 @@ import com.monprojet.eventsourcingcqrsaxon.commands.aggregates.AccountAggregate;
 import com.monprojet.eventsourcingcqrsaxon.commands.commands.AddAccountCommand;
 import com.monprojet.eventsourcingcqrsaxon.commands.commands.CreditAccountCommand;
 import com.monprojet.eventsourcingcqrsaxon.commands.commands.DebitAccountCommand;
+import com.monprojet.eventsourcingcqrsaxon.commands.commands.UpdateAccountStatusCommand;
 import com.monprojet.eventsourcingcqrsaxon.commands.dtos.AddNewAccountRequestDTO;
 import com.monprojet.eventsourcingcqrsaxon.commands.dtos.CreditAccountRequestDTO;
 import com.monprojet.eventsourcingcqrsaxon.commands.dtos.DebitAccountRequestDTO;
+import com.monprojet.eventsourcingcqrsaxon.commands.dtos.UpdateAccountStatusRequestDTO;
 import org.axonframework.commandhandling.gateway.CommandGateway;
 import org.axonframework.eventhandling.DomainEventMessage;
 import org.axonframework.eventsourcing.eventstore.EventStore;
@@ -60,6 +62,15 @@ public class AccountCommandController {
         return response;
     }
 
+    @PutMapping("/updateStatus")
+    public CompletableFuture<String> updateStatus(@RequestBody UpdateAccountStatusRequestDTO request){
+        CompletableFuture<String> response = this.commandGateway.send(new UpdateAccountStatusCommand(
+                request.accountId(),
+                request.status()
+        ));
+        return response;
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> exceptionHandler(Exception exception){
         return new ResponseEntity<String>(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
@@ -73,12 +84,5 @@ public class AccountCommandController {
     }
 
 
-
-
-
-//    @GetMapping("/accountAggregate")
-//    public AccountAggregate accountAggregate(){
-//        return accountAggregate;
-//    }
 
 }

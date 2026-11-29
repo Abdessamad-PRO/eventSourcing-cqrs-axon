@@ -3,11 +3,9 @@ package com.monprojet.eventsourcingcqrsaxon.commands.aggregates;
 import com.monprojet.eventsourcingcqrsaxon.commands.commands.AddAccountCommand;
 import com.monprojet.eventsourcingcqrsaxon.commands.commands.CreditAccountCommand;
 import com.monprojet.eventsourcingcqrsaxon.commands.commands.DebitAccountCommand;
+import com.monprojet.eventsourcingcqrsaxon.commands.commands.UpdateAccountStatusCommand;
 import com.monprojet.eventsourcingcqrsaxon.enums.AccountStatus;
-import com.monprojet.eventsourcingcqrsaxon.events.AccountActivatedEvent;
-import com.monprojet.eventsourcingcqrsaxon.events.AccountCreatedEvent;
-import com.monprojet.eventsourcingcqrsaxon.events.AccountCreditedEvent;
-import com.monprojet.eventsourcingcqrsaxon.events.AccountDebitedEvent;
+import com.monprojet.eventsourcingcqrsaxon.events.*;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.axonframework.commandhandling.CommandHandler;
@@ -67,7 +65,6 @@ public class AccountAggregate {
         ));
     }
 
-
     @EventSourcingHandler
     public void on(AccountCreatedEvent event){
         log.info("################# AccountCreatedEvent Occured ##############");
@@ -97,4 +94,22 @@ public class AccountAggregate {
         this.accountId =event.getAccountId();
         this.status = event.getStatus();
     }
+
+    @CommandHandler
+    public void handleCommand(UpdateAccountStatusCommand command){
+        log.info("#################  UpdateAccountStatusCommand Command Received");
+        if (command.getStatus()==status) throw new RuntimeException("this account "+command.getId()+"is already"+command.getStatus());
+        AggregateLifecycle.apply(new AccountStatusUpdatedEvent(
+                command.getId(),
+                command.getStatus()
+        ));
+    }
+
+    @EventSourcingHandler
+    public void on(AccountStatusUpdatedEvent event){
+        log.info("#################  AccountStatusUpdatedEvent Occured ##############");
+        this.accountId=event.getAccountId();
+        this.status=event.getStatus();
+    }
+
 }
