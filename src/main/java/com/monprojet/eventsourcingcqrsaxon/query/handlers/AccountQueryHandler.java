@@ -1,6 +1,9 @@
 package com.monprojet.eventsourcingcqrsaxon.query.handlers;
 
+import com.monprojet.eventsourcingcqrsaxon.query.dtos.AccountStatementResponseDTO;
 import com.monprojet.eventsourcingcqrsaxon.query.entities.Account;
+import com.monprojet.eventsourcingcqrsaxon.query.entities.AccountOperation;
+import com.monprojet.eventsourcingcqrsaxon.query.queries.GetAccountStatementQuery;
 import com.monprojet.eventsourcingcqrsaxon.query.queries.GetAllAccountQuery;
 import com.monprojet.eventsourcingcqrsaxon.query.repository.AccountRepository;
 import com.monprojet.eventsourcingcqrsaxon.query.repository.OperationRepository;
@@ -24,4 +27,12 @@ public class AccountQueryHandler {
     public List<Account> on(GetAllAccountQuery query){
         return accountRepository.findAll();
     }
+
+    @QueryHandler
+    public AccountStatementResponseDTO on(GetAccountStatementQuery query){
+        Account account = accountRepository.findById(query.getAccountId()).get();
+        List<AccountOperation> operations = operationRepository.findByAccountId(query.getAccountId());
+        return new AccountStatementResponseDTO(account, operations);
+    }
+
 }
