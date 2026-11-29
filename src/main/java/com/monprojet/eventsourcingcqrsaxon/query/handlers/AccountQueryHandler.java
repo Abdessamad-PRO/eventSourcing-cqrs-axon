@@ -5,6 +5,7 @@ import com.monprojet.eventsourcingcqrsaxon.query.entities.Account;
 import com.monprojet.eventsourcingcqrsaxon.query.entities.AccountOperation;
 import com.monprojet.eventsourcingcqrsaxon.query.queries.GetAccountStatementQuery;
 import com.monprojet.eventsourcingcqrsaxon.query.queries.GetAllAccountQuery;
+import com.monprojet.eventsourcingcqrsaxon.query.queries.WatchEventQuery;
 import com.monprojet.eventsourcingcqrsaxon.query.repository.AccountRepository;
 import com.monprojet.eventsourcingcqrsaxon.query.repository.OperationRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -34,5 +35,12 @@ public class AccountQueryHandler {
         List<AccountOperation> operations = operationRepository.findByAccountId(query.getAccountId());
         return new AccountStatementResponseDTO(account, operations);
     }
+
+
+    @QueryHandler
+    public AccountOperation on(WatchEventQuery query){
+        return AccountOperation.builder().build();
+    }
+
 
 }
