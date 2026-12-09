@@ -748,9 +748,3 @@ Points clés :
   s'agit d'un projet de démonstration pédagogique.
 - **Message d'erreur crédit** : le handler de `CreditAccountCommand` réutilise
   le message prévu pour le débit (« can not be debited »).
-
----
-
-## Licence
-
-Projet de démonstration à but pédagogique.
